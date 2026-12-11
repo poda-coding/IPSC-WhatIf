@@ -1,0 +1,5 @@
+# Real FITDS result PDFs contain personal data: never commit them (see ADR 0002)
+doc/
+
+node_modules/
+dist/
