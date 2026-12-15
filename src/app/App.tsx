@@ -1,7 +1,32 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CompetitorResults } from './CompetitorResults';
+import { CompetitorSearch } from './CompetitorSearch';
+import { loadMatch, type LoadedMatch } from './loadMatch';
+import { MatchUpload } from './MatchUpload';
+
+type Screen = { kind: 'start' } | { kind: 'loading' } | { kind: 'loaded'; match: LoadedMatch };
 
 export function App() {
   const { t } = useTranslation();
+  const [screen, setScreen] = useState<Screen>({ kind: 'start' });
+  const [competitorNumber, setCompetitorNumber] = useState<number | null>(null);
+  const [query, setQuery] = useState('');
+
+  async function upload(file: File) {
+    setScreen({ kind: 'loading' });
+    setCompetitorNumber(null);
+    setQuery('');
+    setScreen({ kind: 'loaded', match: await loadMatch(file) });
+  }
+
+  /** Each view starts at the top: the search list may have been scrolled far down. */
+  function showCompetitor(number: number | null) {
+    setCompetitorNumber(number);
+    window.scrollTo(0, 0);
+  }
+
+  const match = screen.kind === 'loaded' && screen.match.ok ? screen.match : null;
 
   return (
     <div className="layout">
@@ -10,9 +35,46 @@ export function App() {
       </header>
 
       <main className="content">
-        <h1>{t('home.title')}</h1>
-        <p>{t('home.intro')}</p>
-        <p className="badge">{t('home.comingSoon')}</p>
+        {match ? (
+          <>
+            <section className="match-heading">
+              <h1>{match.official.matchName}</h1>
+              <p className="muted">{match.official.printed}</p>
+              <MatchUpload label={t('upload.another')} onFile={upload} quiet />
+            </section>
+            {competitorNumber === null ? (
+              <CompetitorSearch
+                competitors={match.official.competitors}
+                query={query}
+                onQueryChange={setQuery}
+                onChoose={showCompetitor}
+              />
+            ) : (
+              <CompetitorResults
+                official={match.official}
+                results={match.results}
+                competitorNumber={competitorNumber}
+                onBack={() => showCompetitor(null)}
+              />
+            )}
+          </>
+        ) : (
+          <section>
+            <h1>{t('home.title')}</h1>
+            <p>{t('home.intro')}</p>
+            {screen.kind === 'loading' ? (
+              <p role="status">{t('upload.loading')}</p>
+            ) : (
+              <MatchUpload label={t('upload.choose')} onFile={upload} />
+            )}
+            {screen.kind === 'loaded' && !screen.match.ok && (
+              <p className="error" role="alert">
+                {t(`upload.problems.${screen.match.problem}`)}
+              </p>
+            )}
+            <p className="muted">{t('upload.privacy')}</p>
+          </section>
+        )}
       </main>
 
       <footer className="site-footer">
