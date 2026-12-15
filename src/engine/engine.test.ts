@@ -23,7 +23,7 @@ function rankingEntry(results: ScenarioResults, competitorNumber: number) {
 /**
  * A 4-decimal figure as WinMSS prints it. Its own arithmetic carries a little noise: a few
  * Hit Factors, about 5% of Stage Points, and the Match Points summed from them, end one off
- * in the 4th decimal. Percentages carry no such noise.
+ * in the 4th decimal (ADR 0003). Percentages carry no such noise.
  */
 function expectWinMssFigure(actual: number | undefined, official: number) {
   expect(actual).toBeDefined();

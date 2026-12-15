@@ -1,6 +1,6 @@
 // Comstock scoring of Official Results, Division by Division.
 // Figures are kept at full precision and rounded only when reported, as WinMSS does: Match
-// Points are the sum of unrounded Stage Points.
+// Points are the sum of unrounded Stage Points (ADR 0003).
 import type {
   Competitor,
   DivisionRanking,
