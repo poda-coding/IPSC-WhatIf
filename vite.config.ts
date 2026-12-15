@@ -7,6 +7,6 @@ export default defineConfig({
   base: '/IPSC-WhatIf/',
   plugins: [react()],
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['{src,fixtures,scripts}/**/*.test.{ts,tsx}'],
   },
 });

@@ -19,6 +19,16 @@ npm run lint       # includes react/jsx-no-literals: UI text goes through src/i1
 npm run build      # static site in dist/
 ```
 
+## Test fixtures
+
+Tests run on pseudonymised fixtures in [`fixtures/`](fixtures/): the positioned text pieces of real sample Match PDFs, with every Competitor shown as `COMPETITOR <number>`. The real PDFs contain personal data and stay in the git-ignored `doc/` folder (ADR 0002), so only the maintainer can regenerate the fixtures:
+
+```sh
+npm run fixtures   # reads the PDFs listed in fixtures/manifest.ts
+```
+
+The generator refuses to write if any name is left, and a test fails if a "SURNAME, NAME" string ever reaches a committed fixture.
+
 Every user-facing string lives in [`src/i18n/it.ts`](src/i18n/it.ts); Italian is the only locale for now.
 
 ## Deployment

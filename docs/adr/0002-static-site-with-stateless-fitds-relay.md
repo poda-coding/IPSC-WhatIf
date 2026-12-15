@@ -10,4 +10,4 @@ The app is a static site on GitHub Pages: it parses PDFs and computes Scenarios 
 ## Consequences
 
 - v1 imports by PDF upload only; the picker arrives with the relay.
-- Committed test fixtures are anonymised; real PDFs stay out of git.
+- Real PDFs stay out of git. Committed test fixtures are pseudonymised: every name becomes "COMPETITOR <number>" and membership numbers are removed, while competitor numbers, Match titles and all results stay as published so tests can reproduce the official numbers. Joined with FITDS's public PDFs they can be re-identified, but they add nothing FITDS does not already publish, and no name is ever republished.
