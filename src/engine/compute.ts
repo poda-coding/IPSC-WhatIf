@@ -1,4 +1,4 @@
-// Comstock scoring of Official Results, Division by Division.
+// Comstock scoring of Official Results with a Scenario applied, Division by Division.
 // Figures are kept at full precision and rounded only when reported, as WinMSS does: Match
 // Points are the sum of unrounded Stage Points (ADR 0003).
 import type {
@@ -7,44 +7,101 @@ import type {
   DivisionRanking,
   OfficialResults,
   RankedCompetitor,
+  Scenario,
   ScenarioResults,
   Stage,
   StageFigures,
 } from './model';
 
-export function rankDivisions(official: OfficialResults): ScenarioResults {
-  const divisions = new Map<DivisionCode, Competitor[]>();
-  for (const competitor of official.competitors) {
-    divisions.set(competitor.division, [...(divisions.get(competitor.division) ?? []), competitor]);
-  }
+export function computeScenarioResults(
+  official: OfficialResults,
+  scenario: Scenario,
+): ScenarioResults {
+  const officialDivisions = groupByDivision(official.competitors);
+  const scenarioDivisions = groupByDivision(applyScenario(official, scenario).competitors);
   return {
-    divisions: [...divisions].map(([division, competitors]) =>
-      rankDivision(division, competitors, official.stages),
+    divisions: [...scenarioDivisions].map(([division, competitors]) =>
+      rankDivision(
+        division,
+        competitors,
+        official.stages,
+        bestHitFactors(officialDivisions.get(division)!, official.stages),
+      ),
     ),
   };
+}
+
+/**
+ * The Official Results with the Scenario's Stage changes laid over its one Competitor.
+ * An impossible Scenario is a bug in its caller, not a what-if: it throws a RangeError.
+ */
+function applyScenario(official: OfficialResults, scenario: Scenario): OfficialResults {
+  if (scenario.competitorNumber === null) return official;
+  if (!official.competitors.some(({ number }) => number === scenario.competitorNumber)) {
+    throw new RangeError(`Scenario for unknown Competitor ${scenario.competitorNumber}`);
+  }
+  for (const [stage, { time }] of Object.entries(scenario.stageChanges)) {
+    if (!official.stages.some(({ number }) => String(number) === stage)) {
+      throw new RangeError(`Scenario changes unknown Stage ${stage}`);
+    }
+    if (!isTime(time)) throw new RangeError(`Scenario Time ${time} on Stage ${stage}`);
+  }
+  return {
+    ...official,
+    competitors: official.competitors.map((competitor) =>
+      competitor.number === scenario.competitorNumber
+        ? {
+            ...competitor,
+            stageResults: competitor.stageResults.map((result, stageIndex) => {
+              const change = scenario.stageChanges[official.stages[stageIndex]!.number];
+              return change ? { ...result, time: change.time } : result;
+            }),
+          }
+        : competitor,
+    ),
+  };
+}
+
+/** A Time as IPSC records it: positive seconds with at most two decimals. */
+function isTime(time: number): boolean {
+  return Number.isFinite(time) && time > 0 && Math.abs(time * 100 - Math.round(time * 100)) < 1e-6;
+}
+
+function groupByDivision(competitors: Competitor[]): Map<DivisionCode, Competitor[]> {
+  const divisions = new Map<DivisionCode, Competitor[]>();
+  for (const competitor of competitors) {
+    divisions.set(competitor.division, [...(divisions.get(competitor.division) ?? []), competitor]);
+  }
+  return divisions;
+}
+
+/** The best Hit Factor on each Stage among these Competitors, 0 if nobody scored. */
+function bestHitFactors(competitors: Competitor[], stages: Stage[]): number[] {
+  return stages.map((_, stageIndex) =>
+    Math.max(0, ...competitors.map(({ stageResults }) => hitFactor(stageResults[stageIndex]!))),
+  );
 }
 
 function rankDivision(
   division: DivisionCode,
   competitors: Competitor[],
   stages: Stage[],
+  officialBestHitFactors: number[],
 ): DivisionRanking {
-  const hitFactors = competitors.map(({ stageResults }) => stageResults.map(hitFactor));
-  const bestHitFactors = stages.map((_, stageIndex) =>
-    Math.max(0, ...hitFactors.map((row) => row[stageIndex]!)),
-  );
+  const best = bestHitFactors(competitors, stages);
 
-  const scored = competitors.map((competitor, index) => {
+  const scored = competitors.map((competitor) => {
     const stageFigures = stages.map((stage, stageIndex) => {
-      const own = hitFactors[index]![stageIndex]!;
-      const best = bestHitFactors[stageIndex]!;
-      const ofBest = best > 0 ? own / best : 0;
+      const result = competitor.stageResults[stageIndex]!;
+      const own = hitFactor(result);
+      const ofBest = best[stageIndex]! > 0 ? own / best[stageIndex]! : 0;
       return {
         stage,
-        result: competitor.stageResults[stageIndex]!,
+        result,
         hitFactor: own,
         ofBest,
         stagePoints: ofBest * stage.value,
+        stageWinner: best[stageIndex]! > 0 && own === best[stageIndex],
       };
     });
     const matchPoints = stageFigures.reduce((sum, { stagePoints }) => sum + stagePoints, 0);
@@ -68,7 +125,7 @@ function rankDivision(
         matchPoints: reportedMatchPoints,
         percent: winnerMatchPoints > 0 ? round((matchPoints / winnerMatchPoints) * 100, 2) : 0,
         stages: stageFigures.map(
-          ({ stage, result, hitFactor, ofBest, stagePoints }): StageFigures => ({
+          ({ stage, result, hitFactor, ofBest, stagePoints, stageWinner }): StageFigures => ({
             stage: stage.number,
             unshot: result.points === 0 && result.time === 0,
             points: result.points,
@@ -76,12 +133,22 @@ function rankDivision(
             hitFactor: round(hitFactor, 4),
             stagePoints: round(stagePoints, 4),
             stagePercent: round(ofBest * 100, 2),
+            stageWinner,
           }),
         ),
       };
     },
   );
-  return { division, ranking };
+  return {
+    division,
+    stages: stages.map((stage, stageIndex) => ({
+      stage: stage.number,
+      // Only the one edited Competitor's Hit Factors move, so an unchanged best is the very
+      // same number: exact comparison is safe.
+      bestHitFactorChanged: best[stageIndex] !== officialBestHitFactors[stageIndex],
+    })),
+    ranking,
+  };
 }
 
 /** Points ÷ Time; an unshot Stage (0 points in 0.00 s) has a Hit Factor of 0. */
