@@ -1,6 +1,7 @@
 // Builds the text pieces of a small VERIFY PDF laid out the way WinMSS prints it, for engine
 // tests that need a situation the sample Matches don't have (e.g. tied Match Points).
-import type { TextPiece } from '../src/pdf/pdfText';
+import type { Category, CompetitorClass, DivisionCode, PowerFactor } from '../src/engine/model.ts';
+import type { TextPiece } from '../src/pdf/pdfText.ts';
 
 export interface SyntheticStageRow {
   a: number;
@@ -9,23 +10,39 @@ export interface SyntheticStageRow {
   miss: number;
   noShoot?: number;
   procedural?: number;
-  specialPenalty?: number;
+  specialPenaltyPercent?: number;
   points: number;
   time: number;
 }
 
 export interface SyntheticCompetitor {
   number: number;
-  division?: string;
-  class?: string;
-  powerFactor?: 'Major' | 'Minor';
-  category?: string;
+  division?: DivisionCode;
+  class?: CompetitorClass;
+  powerFactor?: PowerFactor;
+  category?: Category;
   stages: SyntheticStageRow[];
 }
 
-const columns = { stage: 35, hitFactor: 90, points: 162, a: 205, c: 235, d: 275, ded: 310, miss: 355, noShoot: 395, procedural: 435, ot: 475, time: 515 };
+const columns = {
+  stage: 35,
+  hitFactor: 90,
+  points: 162,
+  a: 205,
+  c: 235,
+  d: 275,
+  specialPenaltyPercent: 310,
+  miss: 355,
+  noShoot: 395,
+  procedural: 435,
+  ot: 475,
+  time: 515,
+};
 
-export function syntheticVerify(matchName: string, competitors: SyntheticCompetitor[]): TextPiece[] {
+export function syntheticVerify(
+  matchName: string,
+  competitors: SyntheticCompetitor[],
+): TextPiece[] {
   const pieces: TextPiece[] = [];
   const at = (y: number, x: number, text: string) => pieces.push({ page: 1, x, y, text });
 
@@ -53,7 +70,7 @@ export function syntheticVerify(matchName: string, competitors: SyntheticCompeti
       at(y, columns.a, String(row.a));
       at(y, columns.c, String(row.c));
       at(y, columns.d, String(row.d));
-      at(y, columns.ded, String(row.specialPenalty ?? 0));
+      at(y, columns.specialPenaltyPercent, String(row.specialPenaltyPercent ?? 0));
       at(y, columns.miss, String(row.miss));
       at(y, columns.noShoot, String(row.noShoot ?? 0));
       at(y, columns.procedural, String(row.procedural ?? 0));

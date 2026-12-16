@@ -1,5 +1,5 @@
 # Byte offsets matter in PDFs: never convert line endings
 *.pdf binary
 
-# Anonymised text pieces written by scripts/generate-fixtures.ts
+# Pseudonymised text pieces written by scripts/generate-fixtures.ts
 fixtures/**/*.json linguist-generated=true

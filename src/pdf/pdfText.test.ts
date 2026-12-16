@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { extractTextPieces } from './pdfText';
 
-const synthetic = new Uint8Array(readFileSync(new URL('./__fixtures__/synthetic.pdf', import.meta.url)));
+const synthetic = new Uint8Array(
+  readFileSync(new URL('./__fixtures__/synthetic.pdf', import.meta.url)),
+);
 
 describe('PDF text adapter', () => {
   it('returns the positioned text pieces of every page', async () => {

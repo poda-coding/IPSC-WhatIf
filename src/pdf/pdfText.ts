@@ -25,7 +25,12 @@ export async function extractTextPieces(pdf: Uint8Array): Promise<TextPiece[]> {
       const content = await (await pdfDocument.getPage(page)).getTextContent();
       for (const item of content.items) {
         if (!('str' in item) || item.str.trim() === '') continue;
-        pieces.push({ page, x: round2(item.transform[4]), y: round2(item.transform[5]), text: item.str });
+        pieces.push({
+          page,
+          x: round2(item.transform[4]),
+          y: round2(item.transform[5]),
+          text: item.str,
+        });
       }
     }
     return pieces;

@@ -94,7 +94,7 @@ The sum of a Competitor's Stage Points across all Stages. Division ranking is by
 _Avoid_: Total, overall score
 
 **Class Ranking**:
-A ranking computed within one Division and one Class only (GM and M included): the best Hit Factor *within that Class* sets each Stage's 100%. Competitors without a Class are not in any Class Ranking. FITDS calls it "Classifica ABCD ricalcolata".
+A ranking computed within one Division and one Class only (GM and M included): the best Hit Factor _within that Class_ sets each Stage's 100%. Competitors without a Class are not in any Class Ranking. FITDS calls it "Classifica ABCD ricalcolata".
 _Avoid_: Class results (ambiguous with the filtered Division ranking)
 
 **Disqualification**:

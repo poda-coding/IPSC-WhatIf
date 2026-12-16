@@ -10,7 +10,7 @@ export const itMessages = {
   home: {
     title: 'Cosa sarebbe successo se…',
     intro:
-      'Carica il PDF VERIFY di una gara, scegli un tiratore e guarda i suoi risultati ufficiali, stage per stage.',
+      'Carica il PDF VERIFY di una gara, scegli un tiratore e cambia i suoi tempi per vedere come sarebbe cambiata la classifica.',
   },
   upload: {
     choose: 'Carica il PDF VERIFY',
@@ -35,7 +35,15 @@ export const itMessages = {
   },
   competitor: {
     back: 'Cambia tiratore',
-    officialResults: 'Risultati ufficiali',
+    results: 'Risultati',
+    officialResults: 'Ufficiali',
+    scenarioResults: 'Scenario',
+    difference: 'Differenza',
+    unchanged: 'invariata',
+    positionsUp_one: '↑ {{count}} posizione',
+    positionsUp_other: '↑ {{count}} posizioni',
+    positionsDown_one: '↓ {{count}} posizione',
+    positionsDown_other: '↓ {{count}} posizioni',
     position: 'Posizione',
     positionValue: '{{position}}° su {{total}}',
     tied: 'pari merito',
@@ -47,6 +55,22 @@ export const itMessages = {
     category: 'Categoria {{category}}',
     stages: 'Stage',
     unshot: 'non effettuato',
+  },
+  scenario: {
+    hint: "Modifica il tempo di uno stage per vedere come sarebbe cambiata la classifica. Sotto ogni valore modificato c'è quello ufficiale.",
+    timeLabel: 'Tempo dello stage {{stage}}, in secondi',
+    invalidTime: 'Inserisci un tempo maggiore di zero, con al massimo due decimali.',
+    edited: 'modificato',
+    official: 'Ufficiale:',
+    resetStage: 'Ripristina lo stage {{stage}}',
+    resetAll: 'Ripristina tutto',
+    winnerChange: {
+      became: 'Diventa vincitore dello stage.',
+      lost: 'Non è più vincitore dello stage.',
+      margin: 'Resta vincitore dello stage, con un Hit Factor diverso.',
+      rescaled:
+        'Il miglior Hit Factor è cambiato: i punti stage di tutti i tiratori della divisione sono stati ricalcolati.',
+    },
   },
   stageTable: {
     stage: 'Stage',

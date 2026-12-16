@@ -59,15 +59,30 @@ export interface Rejection {
   detail: string;
 }
 
-export type ImportResult = { ok: true; officialResults: OfficialResults } | { ok: false; rejection: Rejection };
+export type ImportResult =
+  { ok: true; officialResults: OfficialResults } | { ok: false; rejection: Rejection };
+
+/** A Scenario's change to one Stage Result. */
+export interface StageChange {
+  /** Seconds: positive, two decimals. Points stay the official ones. */
+  readonly time: number;
+}
 
 /**
- * Changes to one Competitor's Stage Results. Editing is not available yet, so the only
- * Scenario is the empty one.
+ * Changes to exactly one Competitor's Stage Results. Every other Competitor keeps their
+ * Official Stage Results, but their Stage Points are recomputed.
  */
-export type Scenario = Readonly<Record<string, never>>;
+export interface Scenario {
+  /** The Competitor whose Stage Results change; null in the empty Scenario. */
+  readonly competitorNumber: number | null;
+  /** Keyed by Stage number. */
+  readonly stageChanges: Readonly<Record<number, StageChange>>;
+}
 
-export const emptyScenario: Scenario = Object.freeze({});
+export const emptyScenario: Scenario = Object.freeze({
+  competitorNumber: null,
+  stageChanges: Object.freeze({}),
+});
 
 /** One Competitor's figures on one Stage, within their Division. */
 export interface StageFigures {
@@ -82,6 +97,19 @@ export interface StageFigures {
   stagePoints: number;
   /** Hit Factor against the Stage's best in the Division; 2 decimals. */
   stagePercent: number;
+  /** Has the best Hit Factor in the Division on this Stage (ties included). */
+  stageWinner: boolean;
+}
+
+/** One Stage within a Division. */
+export interface DivisionStage {
+  stage: number;
+  /**
+   * The Scenario changed the best Hit Factor, so everyone's Stage Points on this Stage were
+   * rescaled: the edited Competitor became the Stage winner, stopped being it, or won by a
+   * different margin.
+   */
+  bestHitFactorChanged: boolean;
 }
 
 export interface RankedCompetitor {
@@ -99,6 +127,8 @@ export interface RankedCompetitor {
 
 export interface DivisionRanking {
   division: DivisionCode;
+  /** One per Stage, in Stage order. */
+  stages: DivisionStage[];
   /** In position order. */
   ranking: RankedCompetitor[];
 }

@@ -16,6 +16,7 @@ npm run dev        # local dev server
 npm test           # Vitest
 npm run typecheck
 npm run lint       # includes react/jsx-no-literals: UI text goes through src/i18n
+npm run format     # Prettier; CI runs format:check
 npm run build      # static site in dist/
 ```
 
