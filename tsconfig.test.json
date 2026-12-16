@@ -1,6 +1,7 @@
 {
-  // Tests, fixtures and maintainer scripts: they run in Node (scripts with its native
-  // TypeScript support, hence the explicit .ts import extensions).
+  // Tests, fixtures and maintainer scripts: they run in Node. Scripts run on its native
+  // TypeScript support and load fixtures/ modules, so every relative import in scripts/ and
+  // fixtures/ carries an explicit .ts extension.
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.test.tsbuildinfo",
     "target": "ES2023",

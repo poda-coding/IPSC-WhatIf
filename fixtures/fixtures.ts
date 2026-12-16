@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import type { TextPiece } from '../src/pdf/pdfText';
-import type { FixtureKind } from './manifest';
+import type { TextPiece } from '../src/pdf/pdfText.ts';
+import type { FixtureKind } from './manifest.ts';
 
 /** On disk a piece is a [page, x, y, text] tuple, one per line, to keep fixtures small. */
 type StoredPiece = [page: number, x: number, y: number, text: string];

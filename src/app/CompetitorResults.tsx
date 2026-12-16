@@ -4,18 +4,20 @@ import { divisionName } from './divisionName';
 import { formatNumber } from './format';
 
 interface Props {
-  official: OfficialResults;
+  officialResults: OfficialResults;
   results: ScenarioResults;
   competitorNumber: number;
   onBack: () => void;
 }
 
 /** A Competitor's Official Results: Division position, Match Points, % and every Stage. */
-export function CompetitorResults({ official, results, competitorNumber, onBack }: Props) {
+export function CompetitorResults({ officialResults, results, competitorNumber, onBack }: Props) {
   const { t, i18n } = useTranslation();
-  const competitor = official.competitors.find(({ number }) => number === competitorNumber);
+  const competitor = officialResults.competitors.find(({ number }) => number === competitorNumber);
   const division = results.divisions.find(({ division }) => division === competitor?.division);
-  const entry = division?.ranking.find((candidate) => candidate.competitorNumber === competitorNumber);
+  const entry = division?.ranking.find(
+    (candidate) => candidate.competitorNumber === competitorNumber,
+  );
   if (!competitor || !division || !entry) return null;
 
   const format = (value: number, decimals: number) => formatNumber(value, decimals, i18n.language);
@@ -32,7 +34,9 @@ export function CompetitorResults({ official, results, competitorNumber, onBack 
           t('search.competitorNumber', { number: competitor.number }),
           divisionName(t, competitor.division),
           t(`powerFactor.${competitor.powerFactor}`),
-          competitor.class ? t('competitor.class', { class: competitor.class }) : t('competitor.noClass'),
+          competitor.class
+            ? t('competitor.class', { class: competitor.class })
+            : t('competitor.noClass'),
           competitor.category && t('competitor.category', { category: competitor.category }),
         ]
           .filter(Boolean)
@@ -44,7 +48,10 @@ export function CompetitorResults({ official, results, competitorNumber, onBack 
         <div className="stat">
           <dt>{t('competitor.position')}</dt>
           <dd>
-            {t('competitor.positionValue', { position: entry.position, total: division.ranking.length })}
+            {t('competitor.positionValue', {
+              position: entry.position,
+              total: division.ranking.length,
+            })}
             {entry.tied && <span className="tied">{t('competitor.tied')}</span>}
           </dd>
         </div>

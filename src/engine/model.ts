@@ -59,7 +59,8 @@ export interface Rejection {
   detail: string;
 }
 
-export type ImportResult = { ok: true; officialResults: OfficialResults } | { ok: false; rejection: Rejection };
+export type ImportResult =
+  { ok: true; officialResults: OfficialResults } | { ok: false; rejection: Rejection };
 
 /**
  * Changes to one Competitor's Stage Results. Editing is not available yet, so the only

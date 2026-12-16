@@ -57,10 +57,15 @@ function readVerify(pieces: readonly TextPiece[]) {
       columns = new Map(line.map((piece) => [piece.text, piece.x]));
     } else if (/^Stage \d+$/.test(first)) {
       const competitor = competitors.at(-1);
-      if (!competitor || !columns) throw new ImportError('unexpected-layout', `Stage row outside a Competitor: "${text}"`);
+      if (!competitor || !columns) {
+        throw new ImportError('unexpected-layout', `Stage row outside a Competitor: "${text}"`);
+      }
       const stageNumber = Number(first.slice('Stage '.length));
       if (stageNumber !== competitor.stageResults.length + 1) {
-        throw new ImportError('unexpected-layout', `Competitor ${competitor.number}: "${first}" out of order`);
+        throw new ImportError(
+          'unexpected-layout',
+          `Competitor ${competitor.number}: "${first}" out of order`,
+        );
       }
       competitor.stageResults.push(readStageRow(line.slice(1), columns, text));
     } else {
@@ -72,7 +77,10 @@ function readVerify(pieces: readonly TextPiece[]) {
   const stageCount = competitors[0]!.stageResults.length;
   const short = competitors.find(({ stageResults }) => stageResults.length !== stageCount);
   if (stageCount === 0 || short) {
-    throw new ImportError('unexpected-layout', `Competitors with different numbers of Stages (${short?.number ?? ''})`);
+    throw new ImportError(
+      'unexpected-layout',
+      `Competitors with different numbers of Stages (${short?.number ?? ''})`,
+    );
   }
 
   return { matchName, printed, stages: deriveStages(competitors, stageCount), competitors };
@@ -81,15 +89,23 @@ function readVerify(pieces: readonly TextPiece[]) {
 /** Scoring Hits from the first Competitor who shot the Stage: A + C + D + Miss. */
 function deriveStages(competitors: Competitor[], stageCount: number): Stage[] {
   return Array.from({ length: stageCount }, (_, index) => {
-    const scoringHits = competitors
-      .map(({ stageResults }) => stageResults[index]!.hitBreakdown)
-      .map(({ a, c, d, miss }) => a + c + d + miss)
-      .find((hits) => hits > 0) ?? 0;
+    const scoringHits =
+      competitors
+        .map(({ stageResults }) => stageResults[index]!.hitBreakdown)
+        .map(({ a, c, d, miss }) => a + c + d + miss)
+        .find((hits) => hits > 0) ?? 0;
     return { number: index + 1, scoringHits, value: 5 * scoringHits };
   });
 }
 
-const classes: Record<string, CompetitorClass> = { G: 'GM', M: 'M', A: 'A', B: 'B', C: 'C', D: 'D' };
+const classes: Record<string, CompetitorClass> = {
+  G: 'GM',
+  M: 'M',
+  A: 'A',
+  B: 'B',
+  C: 'C',
+  D: 'D',
+};
 const categories: readonly string[] = ['J', 'L', 'S', 'SS', 'GS', 'LS'] satisfies Category[];
 const powerFactors: readonly string[] = ['Major', 'Minor'] satisfies PowerFactor[];
 
@@ -110,9 +126,14 @@ function readCompetitorHeader(line: TextPiece[]): Competitor {
   const powerFactor = field('FACTOR');
   const category = field('CATEGORY');
   if (!division) throw new ImportError('unexpected-layout', `Competitor ${number}: no Division`);
-  if (classCode && !classes[classCode]) throw new ImportError('unexpected-layout', `Competitor ${number}: Class "${classCode}"`);
+  if (classCode && !classes[classCode]) {
+    throw new ImportError('unexpected-layout', `Competitor ${number}: Class "${classCode}"`);
+  }
   if (!powerFactors.includes(powerFactor)) {
-    throw new ImportError('unexpected-layout', `Competitor ${number}: Power Factor "${powerFactor}"`);
+    throw new ImportError(
+      'unexpected-layout',
+      `Competitor ${number}: Power Factor "${powerFactor}"`,
+    );
   }
   if (category && !categories.includes(category)) {
     throw new ImportError('unexpected-layout', `Competitor ${number}: Category "${category}"`);
@@ -135,11 +156,16 @@ function readStageRow(cells: TextPiece[], columns: Map<string, number>, text: st
   for (const cell of cells) {
     let nearest: string | null = null;
     for (const [header, x] of columns) {
-      if (Math.abs(cell.x - x) <= 15 && (nearest === null || Math.abs(cell.x - x) < Math.abs(cell.x - columns.get(nearest)!))) {
+      if (
+        Math.abs(cell.x - x) <= 15 &&
+        (nearest === null || Math.abs(cell.x - x) < Math.abs(cell.x - columns.get(nearest)!))
+      ) {
         nearest = header;
       }
     }
-    if (!nearest || values.has(nearest)) throw new ImportError('unexpected-layout', `Unplaceable value in "${text}"`);
+    if (!nearest || values.has(nearest)) {
+      throw new ImportError('unexpected-layout', `Unplaceable value in "${text}"`);
+    }
     values.set(nearest, cell.text);
   }
   const value = (header: string) => {
@@ -158,7 +184,12 @@ function readStageRow(cells: TextPiece[], columns: Map<string, number>, text: st
     noShoot: value('NS'),
     procedural: value('PE'),
   };
-  return { hitBreakdown, specialPenaltyPercent: value('Ded.'), points: value('PTS'), time: value('Time') };
+  return {
+    hitBreakdown,
+    specialPenaltyPercent: value('Ded.'),
+    points: value('PTS'),
+    time: value('Time'),
+  };
 }
 
 /** Pieces grouped into printed lines, top to bottom and page by page, each left to right. */
@@ -168,8 +199,9 @@ function linesOf(pieces: readonly TextPiece[]): TextPiece[][] {
   for (const piece of sorted) {
     const line = lines.at(-1);
     const head = line?.[0];
-    if (line && head && head.page === piece.page && Math.abs(head.y - piece.y) <= 2) line.push(piece);
-    else lines.push([piece]);
+    if (line && head && head.page === piece.page && Math.abs(head.y - piece.y) <= 2) {
+      line.push(piece);
+    } else lines.push([piece]);
   }
   return lines.map((line) => line.sort((a, b) => a.x - b.x));
 }

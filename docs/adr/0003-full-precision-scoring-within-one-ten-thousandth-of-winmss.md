@@ -1,6 +1,6 @@
 # Full-precision scoring, matching WinMSS to within 0.0001
 
-The engine computes Hit Factors, Stage Points and Match Points at full (double) precision, and rounds only when it reports a figure: 4 decimals for Hit Factor, Stage Points and Match Points, 2 for Stage and Division percentages. Match Points are the sum of the *unrounded* Stage Points. We accept that some of our 4-decimal figures differ from WinMSS's by one in the last place, because WinMSS's own printed figures carry that noise and no consistent rounding rule reproduces them.
+The engine computes Hit Factors, Stage Points and Match Points at full (double) precision, and rounds only when it reports a figure: 4 decimals for Hit Factor, Stage Points and Match Points, 2 for Stage and Division percentages. Match Points are the sum of the _unrounded_ Stage Points. We accept that some of our 4-decimal figures differ from WinMSS's by one in the last place, because WinMSS's own printed figures carry that noise and no consistent rounding rule reproduces them.
 
 On the Winter MA3 sample (1,190 STAGE rows, 203 OVERALL rows), recomputing from VERIFY gives:
 

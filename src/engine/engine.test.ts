@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { readFixture } from '../../fixtures/fixtures';
 import { readOverallFigures, readStageFigures } from '../../fixtures/officialFigures';
 import { syntheticVerify, type SyntheticStageRow } from '../../fixtures/syntheticVerify';
-import { compute, emptyScenario, importMatch, type OfficialResults, type ScenarioResults } from './index';
+import {
+  compute,
+  emptyScenario,
+  importMatch,
+  type OfficialResults,
+  type ScenarioResults,
+} from './index';
 
 const winter = 'winter-championship-ma3-3';
 
@@ -107,7 +113,9 @@ describe('compute with an empty Scenario reproduces the Official Results', () =>
       expect(entry).toMatchObject({ division, percent });
       expectWinMssFigure(entry.matchPoints, matchPoints);
       // WinMSS lists tied Competitors one after the other; we give them the first one's position.
-      const tiedWith = overall.filter((other) => other.division === division && other.matchPoints === matchPoints);
+      const tiedWith = overall.filter(
+        (other) => other.division === division && other.matchPoints === matchPoints,
+      );
       expect(entry.tied).toBe(tiedWith.length > 1);
       expect(entry.position).toBe(Math.min(...tiedWith.map((other) => other.position)));
     },
@@ -116,16 +124,36 @@ describe('compute with an empty Scenario reproduces the Official Results', () =>
   it('ranks a Competitor who shot only some Stages', () => {
     const entry = rankingEntry(results, 100);
 
-    expect(entry).toMatchObject({ division: 'P', position: 66, percent: 4.44, matchPoints: 27.1853 });
+    expect(entry).toMatchObject({
+      division: 'P',
+      position: 66,
+      percent: 4.44,
+      matchPoints: 27.1853,
+    });
     expect(entry.stages.slice(1)).toEqual(
-      [2, 3, 4, 5, 6].map((stage) => ({ stage, unshot: true, points: 0, time: 0, hitFactor: 0, stagePoints: 0, stagePercent: 0 })),
+      [2, 3, 4, 5, 6].map((stage) => ({
+        stage,
+        unshot: true,
+        points: 0,
+        time: 0,
+        hitFactor: 0,
+        stagePoints: 0,
+        stagePercent: 0,
+      })),
     );
   });
 });
 
 describe('positions', () => {
   const unshot: SyntheticStageRow = { a: 0, c: 0, d: 0, miss: 0, points: 0, time: 0 };
-  const row = (points: number, time: number): SyntheticStageRow => ({ a: points / 5, c: 0, d: 0, miss: 12 - points / 5, points, time });
+  const row = (points: number, time: number): SyntheticStageRow => ({
+    a: points / 5,
+    c: 0,
+    d: 0,
+    miss: 12 - points / 5,
+    points,
+    time,
+  });
 
   it('gives tied Match Points a shared position and skips the next one', () => {
     const official = importOrFail(
@@ -139,7 +167,9 @@ describe('positions', () => {
 
     const ranking = compute(official, emptyScenario).divisions[0]!.ranking;
 
-    expect(ranking.map(({ competitorNumber, position, tied }) => [competitorNumber, position, tied])).toEqual([
+    expect(
+      ranking.map(({ competitorNumber, position, tied }) => [competitorNumber, position, tied]),
+    ).toEqual([
       [1, 1, false],
       [2, 2, true],
       [3, 2, true],
@@ -157,7 +187,12 @@ describe('positions', () => {
 
     const [first, second] = compute(official, emptyScenario).divisions[0]!.ranking;
 
-    expect(first).toMatchObject({ competitorNumber: 1, position: 1, matchPoints: 120, percent: 100 });
+    expect(first).toMatchObject({
+      competitorNumber: 1,
+      position: 1,
+      matchPoints: 120,
+      percent: 100,
+    });
     expect(second).toMatchObject({ competitorNumber: 2, position: 2, matchPoints: 0, percent: 0 });
     expect(second?.stages.map(({ unshot, hitFactor }) => [unshot, hitFactor])).toEqual([
       [true, 0],

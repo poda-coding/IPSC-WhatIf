@@ -38,20 +38,20 @@ export function App() {
         {match ? (
           <>
             <section className="match-heading">
-              <h1>{match.official.matchName}</h1>
-              <p className="muted">{match.official.printed}</p>
+              <h1>{match.officialResults.matchName}</h1>
+              <p className="muted">{match.officialResults.printed}</p>
               <MatchUpload label={t('upload.another')} onFile={upload} quiet />
             </section>
             {competitorNumber === null ? (
               <CompetitorSearch
-                competitors={match.official.competitors}
+                competitors={match.officialResults.competitors}
                 query={query}
                 onQueryChange={setQuery}
                 onChoose={showCompetitor}
               />
             ) : (
               <CompetitorResults
-                official={match.official}
+                officialResults={match.officialResults}
                 results={match.results}
                 competitorNumber={competitorNumber}
                 onBack={() => showCompetitor(null)}

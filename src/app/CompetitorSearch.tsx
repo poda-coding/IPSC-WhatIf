@@ -14,12 +14,12 @@ interface Props {
 
 /** Finds a Competitor by name (any part, accents and case ignored) or competitor number. */
 export function CompetitorSearch({ competitors, query, onQueryChange, onChoose }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
 
   const found = competitors
     .filter((competitor) => fitsQuery(competitor, query))
-    .sort((a, b) => a.name.localeCompare(b.name, 'it') || a.number - b.number);
+    .sort((a, b) => a.name.localeCompare(b.name, i18n.language) || a.number - b.number);
   const shown = found.slice(0, maxShown);
 
   return (
@@ -42,12 +42,17 @@ export function CompetitorSearch({ competitors, query, onQueryChange, onChoose }
         <ul className="competitor-list">
           {shown.map((competitor) => (
             <li key={competitor.number}>
-              <button type="button" className="competitor-option" onClick={() => onChoose(competitor.number)}>
+              <button
+                type="button"
+                className="competitor-option"
+                onClick={() => onChoose(competitor.number)}
+              >
                 <span className="competitor-name">{competitor.name}</span>
                 <span className="muted">
-                  {[t('search.competitorNumber', { number: competitor.number }), divisionName(t, competitor.division)].join(
-                    t('common.separator'),
-                  )}
+                  {[
+                    t('search.competitorNumber', { number: competitor.number }),
+                    divisionName(t, competitor.division),
+                  ].join(t('common.separator'))}
                 </span>
               </button>
             </li>

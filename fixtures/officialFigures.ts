@@ -1,12 +1,13 @@
 // Test-side readers for the official STAGE and OVERALL fixtures: the figures the engine must
 // reproduce. Numbers there are right-aligned, so a value belongs to the column whose header
 // starts closest before its left edge, with some slack for wider numbers.
-import type { TextPiece } from '../src/pdf/pdfText';
-import { readFixture } from './fixtures';
+import type { DivisionCode } from '../src/engine/model.ts';
+import type { TextPiece } from '../src/pdf/pdfText.ts';
+import { readFixture } from './fixtures.ts';
 
 /** One Competitor's line in a STAGE PDF: their figures on one Stage, within their Division. */
 export interface OfficialStageFigure {
-  division: string;
+  division: DivisionCode;
   stage: number;
   competitorNumber: number;
   points: number;
@@ -18,7 +19,7 @@ export interface OfficialStageFigure {
 
 /** One Competitor's line in an OVERALL PDF. OVERALL prints names only, never numbers. */
 export interface OfficialOverallFigure {
-  division: string;
+  division: DivisionCode;
   position: number;
   percent: number;
   matchPoints: number;
@@ -35,7 +36,14 @@ export function readStageFigures(slug: string): OfficialStageFigure[] {
     if (title) division = divisionCode(first.slice(0, title.index));
     else if (/^Stage \d+$/.test(first)) stage = Number(first.slice(6));
     else if (/^\d+$/.test(first)) {
-      const cell = columnReader(line, { points: 50, time: 100, hitFactor: 159, stagePoints: 237, stagePercent: 308, competitor: 389 });
+      const cell = columnReader(line, {
+        points: 50,
+        time: 100,
+        hitFactor: 159,
+        stagePoints: 237,
+        stagePercent: 308,
+        competitor: 389,
+      });
       figures.push({
         division,
         stage,
@@ -74,7 +82,7 @@ export function readOverallFigures(slug: string): OfficialOverallFigure[] {
 }
 
 /** Division titles as STAGE and OVERALL print them, to the codes VERIFY uses. */
-const divisionCodes: Record<string, string> = {
+const divisionCodes: Record<string, DivisionCode> = {
   PRODUCTION: 'P',
   STANDARD: 'S',
   OPEN: 'O',
@@ -86,7 +94,7 @@ const divisionCodes: Record<string, string> = {
   'PCC IRON': 'PCI',
 };
 
-function divisionCode(title: string): string {
+function divisionCode(title: string): DivisionCode {
   const code = divisionCodes[title];
   if (!code) throw new Error(`Unknown Division title "${title}"`);
   return code;
